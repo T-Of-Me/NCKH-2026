@@ -1,0 +1,17 @@
+
+Network Adapters:
+   Id MAC Address       Name                                       
+   -- -----------       ----                                       
+   17 00-50-56-C0-00-08 VMware Virtual Ethernet Adapter for VMnet8 
+   15 B0-3C-DC-D8-77-AA Intel(R) Wi-Fi 6E AX211 160MHz             
+   12                   ExpressVPN TUN Driver                      
+   23 00-FF-27-A4-FE-ED TAP-Windows Adapter V9 for OpenVPN Connect 
+   20 00-FF-27-D5-FD-A6 TAP-Windows Adapter V9                     
+   19                   OpenVPN Data Channel Offload #2            
+   21                   Wintun Userspace Tunnel                    
+   18 00-50-56-C0-00-01 VMware Virtual Ethernet Adapter for VMnet1 
+   16 00-50-56-C0-00-02 VMware Virtual Ethernet Adapter for VMnet2 
+   13 B0-3C-DC-D8-77-AE Bluetooth Device (Personal Area Network)   
+   22                   OpenVPN Data Channel Offload               
+  242 00-15-5D-4B-24-83 21043BFB-1EB5-4CCF-84A9-BF72BD9C03F1       
+

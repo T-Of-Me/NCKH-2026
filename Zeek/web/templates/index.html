@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeek Monitor + Snort Rules</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1a2332;
+            --bg-card-hover: #1f2b3d;
+            --border: #2a3a4e;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-purple: #8b5cf6;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px);
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: bold;
+        }
+        .header h1 {
+            font-size: 22px; font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .header-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        .status-badge {
+            display: flex; align-items: center; gap: 8px; padding: 6px 14px;
+            background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 20px; font-size: 13px; color: var(--accent-green);
+        }
+        .status-dot {
+            width: 8px; height: 8px; background: var(--accent-green);
+            border-radius: 50%; animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .refresh-btn {
+            background: var(--bg-card); border: 1px solid var(--border);
+            color: var(--text-primary); padding: 8px 16px; border-radius: 8px;
+            cursor: pointer; font-size: 13px; transition: all 0.2s;
+        }
+        .refresh-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-blue); }
+
+        .nav {
+            display: flex; gap: 4px; padding: 12px 32px;
+            background: var(--bg-secondary); border-bottom: 1px solid var(--border);
+        }
+        .nav-btn {
+            padding: 8px 20px; background: transparent; border: none;
+            color: var(--text-secondary); cursor: pointer; border-radius: 8px;
+            font-size: 14px; transition: all 0.2s;
+        }
+        .nav-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+        .nav-btn.active { background: var(--accent-blue); color: white; }
+
+        .main { padding: 24px 32px; max-width: 1600px; margin: 0 auto; }
+
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px; margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 20px; transition: all 0.3s;
+        }
+        .stat-card:hover {
+            border-color: var(--accent-blue); transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.1);
+        }
+        .stat-label {
+            font-size: 12px; text-transform: uppercase; letter-spacing: 1px;
+            color: var(--text-secondary); margin-bottom: 8px;
+        }
+        .stat-value { font-size: 32px; font-weight: 700; }
+        .stat-value.blue { color: var(--accent-blue); }
+        .stat-value.cyan { color: var(--accent-cyan); }
+        .stat-value.green { color: var(--accent-green); }
+        .stat-value.yellow { color: var(--accent-yellow); }
+        .stat-value.red { color: var(--accent-red); }
+        .stat-value.purple { color: var(--accent-purple); }
+
+        .charts-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 16px; margin-bottom: 24px;
+        }
+        .chart-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 20px;
+        }
+        .chart-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+
+        .bar-chart { display: flex; flex-direction: column; gap: 8px; }
+        .bar-row { display: flex; align-items: center; gap: 12px; }
+        .bar-label {
+            min-width: 120px; font-size: 13px; color: var(--text-secondary);
+            text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .bar-track {
+            flex: 1; height: 24px; background: rgba(59, 130, 246, 0.08);
+            border-radius: 6px; overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%; border-radius: 6px; transition: width 0.6s ease;
+            display: flex; align-items: center; padding-left: 8px;
+            font-size: 12px; font-weight: 600; color: white; min-width: 30px;
+        }
+        .bar-fill.blue { background: linear-gradient(90deg, var(--accent-blue), #60a5fa); }
+        .bar-fill.cyan { background: linear-gradient(90deg, var(--accent-cyan), #22d3ee); }
+        .bar-fill.green { background: linear-gradient(90deg, var(--accent-green), #34d399); }
+        .bar-fill.yellow { background: linear-gradient(90deg, var(--accent-yellow), #fbbf24); }
+        .bar-fill.red { background: linear-gradient(90deg, var(--accent-red), #f87171); }
+        .bar-fill.purple { background: linear-gradient(90deg, var(--accent-purple), #a78bfa); }
+
+        .files-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px; margin-bottom: 24px;
+        }
+        .file-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 16px; cursor: pointer;
+            transition: all 0.2s; display: flex; align-items: center; gap: 14px;
+        }
+        .file-card:hover { border-color: var(--accent-cyan); background: var(--bg-card-hover); }
+        .file-card.active { border-color: var(--accent-blue); background: rgba(59, 130, 246, 0.08); }
+        .file-icon {
+            width: 42px; height: 42px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+        }
+        .file-icon.http { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+        .file-icon.conn { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+        .file-icon.ssl { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+        .file-icon.dns { background: rgba(245, 158, 11, 0.15); color: var(--accent-yellow); }
+        .file-icon.alert { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+        .file-icon.default { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+        .file-info { flex: 1; min-width: 0; }
+        .file-name { font-weight: 600; font-size: 14px; }
+        .file-meta { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        .file-entries {
+            background: var(--bg-secondary); padding: 4px 10px;
+            border-radius: 12px; font-size: 12px; font-weight: 600; color: var(--accent-cyan);
+        }
+
+        .table-container {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; overflow: hidden;
+        }
+        .table-header {
+            padding: 16px 20px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .table-header h3 { font-size: 16px; font-weight: 600; }
+        .table-search {
+            background: var(--bg-secondary); border: 1px solid var(--border);
+            color: var(--text-primary); padding: 8px 14px; border-radius: 8px;
+            font-size: 13px; width: 260px; outline: none;
+        }
+        .table-search:focus { border-color: var(--accent-blue); }
+        .table-scroll { overflow-x: auto; max-height: 600px; overflow-y: auto; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead { position: sticky; top: 0; z-index: 10; }
+        th {
+            background: var(--bg-secondary); padding: 10px 14px; text-align: left;
+            font-weight: 600; color: var(--text-secondary); font-size: 11px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border); white-space: nowrap;
+        }
+        td {
+            padding: 10px 14px; border-bottom: 1px solid rgba(42, 58, 78, 0.4);
+            color: var(--text-primary); max-width: 300px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        tr:hover td { background: rgba(59, 130, 246, 0.04); }
+        td.method-get { color: var(--accent-green); font-weight: 600; }
+        td.method-post { color: var(--accent-yellow); font-weight: 600; }
+        td.status-2xx { color: var(--accent-green); }
+        td.status-3xx { color: var(--accent-cyan); }
+        td.status-4xx { color: var(--accent-yellow); }
+        td.status-5xx { color: var(--accent-red); }
+
+        /* Snort Alert Styles */
+        .alert-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 14px 18px; margin-bottom: 8px;
+            transition: border-color 0.2s;
+        }
+        .alert-card:hover { border-color: var(--accent-blue); }
+        .alert-card.sev-1 { border-left: 3px solid var(--accent-red); }
+        .alert-card.sev-2 { border-left: 3px solid var(--accent-yellow); }
+        .alert-card.sev-3 { border-left: 3px solid var(--accent-cyan); }
+
+        .alert-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+        .severity-badge {
+            padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .sev-high { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+        .sev-medium { background: rgba(245, 158, 11, 0.15); color: var(--accent-yellow); }
+        .sev-low { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+
+        .alert-classtype {
+            padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+            background: rgba(139, 92, 246, 0.15); color: var(--accent-purple);
+        }
+        .alert-sid {
+            font-family: 'Consolas', monospace; font-size: 11px;
+            color: var(--text-secondary); margin-left: auto;
+        }
+        .alert-msg { font-weight: 600; font-size: 14px; color: var(--text-primary); margin-bottom: 4px; }
+        .alert-detail {
+            font-family: 'Consolas', monospace; font-size: 12px;
+            color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .alert-bottom {
+            display: flex; align-items: center; gap: 12px; margin-top: 6px;
+            font-size: 12px; color: var(--text-secondary);
+        }
+
+        .alert-filters {
+            display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
+        }
+        .alert-filters select, .alert-filters input {
+            background: var(--bg-card); border: 1px solid var(--border);
+            color: var(--text-primary); padding: 8px 14px; border-radius: 8px;
+            font-size: 13px; outline: none;
+        }
+        .alert-filters select:focus, .alert-filters input:focus { border-color: var(--accent-blue); }
+
+        .rule-info {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 16px; margin-bottom: 16px;
+            display: flex; gap: 24px; align-items: center; flex-wrap: wrap;
+        }
+        .rule-info-item { text-align: center; }
+        .rule-info-label { font-size: 11px; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.5px; }
+        .rule-info-value { font-size: 24px; font-weight: 700; color: var(--accent-cyan); }
+
+        .no-alerts { text-align: center; padding: 40px; color: var(--text-secondary); }
+        .no-alerts-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.5; }
+        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .loading { text-align: center; padding: 60px; color: var(--text-secondary); }
+        .spinner {
+            width: 36px; height: 36px; border: 3px solid var(--border);
+            border-top-color: var(--accent-blue); border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .page { display: none; }
+        .page.active { display: block; }
+        .auto-refresh { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); }
+        .countdown { color: var(--accent-cyan); font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .header { padding: 12px 16px; }
+            .nav { padding: 8px 16px; overflow-x: auto; }
+            .main { padding: 16px; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">Z</div>
+            <div>
+                <h1>Zeek Monitor</h1>
+                <div class="header-sub">Snort3 Community Rules Engine</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="auto-refresh">
+                Auto-refresh: <span class="countdown" id="countdown">10s</span>
+            </div>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                Monitoring Active
+            </div>
+            <button class="refresh-btn" onclick="refreshAll()">&#8635; Refresh</button>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+        <button class="nav-btn" data-page="logs">Log Viewer</button>
+        <button class="nav-btn" data-page="alerts">IDS Alerts</button>
+    </div>
+
+    <div class="main">
+        <!-- Dashboard Page -->
+        <div id="page-dashboard" class="page active">
+            <div class="stats-grid" id="stats-cards"></div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>HTTP Methods</h3>
+                    <div class="bar-chart" id="chart-methods"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Status Codes</h3>
+                    <div class="bar-chart" id="chart-status"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Top IPs</h3>
+                    <div class="bar-chart" id="chart-ips"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Top URIs</h3>
+                    <div class="bar-chart" id="chart-uris"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Services</h3>
+                    <div class="bar-chart" id="chart-services"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Alerts by Category</h3>
+                    <div class="bar-chart" id="chart-alert-categories"></div>
+                </div>
+            </div>
+
+            <div class="section-title">Log Files</div>
+            <div class="files-grid" id="files-grid"></div>
+        </div>
+
+        <!-- Log Viewer Page -->
+        <div id="page-logs" class="page">
+            <div class="files-grid" id="log-files-grid"></div>
+            <div class="table-container" id="log-table-container" style="display:none">
+                <div class="table-header">
+                    <h3 id="log-table-title">Select a log file</h3>
+                    <input type="text" class="table-search" id="log-search" placeholder="Search logs..." oninput="filterTable()">
+                </div>
+                <div class="table-scroll">
+                    <table id="log-table">
+                        <thead id="log-thead"></thead>
+                        <tbody id="log-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- IDS Alerts Page -->
+        <div id="page-alerts" class="page">
+            <div class="section-title">IDS Alerts (Snort3 Community Rules)</div>
+
+            <div class="rule-info" id="rule-info"></div>
+
+            <div class="alert-filters">
+                <select id="severity-filter" onchange="loadAlerts()">
+                    <option value="">All Severities</option>
+                    <option value="HIGH">HIGH</option>
+                    <option value="MEDIUM">MEDIUM</option>
+                    <option value="LOW">LOW</option>
+                </select>
+                <input type="text" id="alert-search" placeholder="Search alerts..." oninput="filterAlertsList()" style="flex:1; max-width:400px;">
+                <span id="alert-total" style="color:var(--text-secondary);font-size:13px;"></span>
+            </div>
+
+            <div id="alerts-list">
+                <div class="loading"><div class="spinner"></div>Loading alerts...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLog = null;
+        let currentLogData = null;
+        let allAlerts = [];
+        let countdown = 10;
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById('page-' + btn.dataset.page).classList.add('active');
+                if (btn.dataset.page === 'alerts') loadAlerts();
+            });
+        });
+
+        function buildBarChart(containerId, data, colorClass) {
+            const container = document.getElementById(containerId);
+            if (!data || Object.keys(data).length === 0) {
+                container.innerHTML = '<div style="color:var(--text-secondary);padding:20px;text-align:center">No data</div>';
+                return;
+            }
+            const max = Math.max(...Object.values(data));
+            const colors = ['blue', 'cyan', 'green', 'yellow', 'purple', 'red'];
+            container.innerHTML = Object.entries(data).map(([key, val], i) => {
+                const pct = max > 0 ? (val / max * 100) : 0;
+                const c = colorClass || colors[i % colors.length];
+                return `<div class="bar-row">
+                    <div class="bar-label" title="${key}">${key}</div>
+                    <div class="bar-track">
+                        <div class="bar-fill ${c}" style="width:${Math.max(pct, 8)}%">${val}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function getFileIcon(name) {
+            if (name.includes('post_body')) return { cls: 'alert', icon: '&#9993;' };
+            if (name.includes('http')) return { cls: 'http', icon: '&#9741;' };
+            if (name.includes('conn')) return { cls: 'conn', icon: '&#8644;' };
+            if (name.includes('ssl')) return { cls: 'ssl', icon: '&#128274;' };
+            if (name.includes('dns')) return { cls: 'dns', icon: '&#127760;' };
+            if (name.includes('weird') || name.includes('notice')) return { cls: 'alert', icon: '&#9888;' };
+            return { cls: 'default', icon: '&#128196;' };
+        }
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const stats = await res.json();
+                const rs = stats.rule_stats || {};
+                const highCount = (stats.alerts_by_severity && stats.alerts_by_severity['HIGH']) || 0;
+
+                document.getElementById('stats-cards').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-label">HTTP Requests</div>
+                        <div class="stat-value blue">${stats.http_requests || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Connections</div>
+                        <div class="stat-value cyan">${stats.total_connections || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">POST w/ Body</div>
+                        <div class="stat-value yellow">${stats.post_requests || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">IDS Alerts</div>
+                        <div class="stat-value ${stats.alert_count > 0 ? 'red' : 'green'}">${stats.alert_count || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">High Severity</div>
+                        <div class="stat-value red">${highCount}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Snort Rules</div>
+                        <div class="stat-value purple">${rs.total_rules || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">HTTP Rules Active</div>
+                        <div class="stat-value cyan">${rs.http_rules || 0}</div>
+                    </div>
+                `;
+
+                buildBarChart('chart-methods', stats.methods, 'blue');
+                buildBarChart('chart-status', stats.status_codes);
+                buildBarChart('chart-ips', stats.top_ips, 'cyan');
+                buildBarChart('chart-uris', stats.top_uris, 'purple');
+                buildBarChart('chart-services', stats.services);
+                buildBarChart('chart-alert-categories', stats.alerts_by_category, 'red');
+
+            } catch (e) {
+                console.error('Failed to load stats:', e);
+            }
+        }
+
+        async function loadFiles() {
+            try {
+                const res = await fetch('/api/logs');
+                const files = await res.json();
+                const buildGrid = (containerId) => {
+                    document.getElementById(containerId).innerHTML = files.map(f => {
+                        const icon = getFileIcon(f.name);
+                        const isActive = currentLog === f.name;
+                        return `<div class="file-card ${isActive ? 'active' : ''}" onclick="loadLog('${f.name}')">
+                            <div class="file-icon ${icon.cls}">${icon.icon}</div>
+                            <div class="file-info">
+                                <div class="file-name">${f.name}</div>
+                                <div class="file-meta">${formatSize(f.size)} &middot; ${f.modified}</div>
+                            </div>
+                            <div class="file-entries">${f.entries}</div>
+                        </div>`;
+                    }).join('');
+                };
+                buildGrid('files-grid');
+                buildGrid('log-files-grid');
+            } catch (e) {
+                console.error('Failed to load files:', e);
+            }
+        }
+
+        async function loadLog(filename) {
+            currentLog = filename;
+            const container = document.getElementById('log-table-container');
+            container.style.display = 'block';
+            document.getElementById('log-table-title').textContent = filename;
+            document.getElementById('log-tbody').innerHTML = '<tr><td colspan="20"><div class="loading"><div class="spinner"></div>Loading...</div></td></tr>';
+            loadFiles();
+            try {
+                const res = await fetch('/api/log/' + filename);
+                const data = await res.json();
+                currentLogData = data;
+                renderTable(data);
+            } catch (e) {
+                document.getElementById('log-tbody').innerHTML = '<tr><td>Error loading log</td></tr>';
+            }
+        }
+
+        function renderTable(data) {
+            document.getElementById('log-thead').innerHTML = '<tr>' + data.fields.map(f => `<th>${f}</th>`).join('') + '</tr>';
+            renderRows(data.rows, data.fields);
+        }
+
+        function renderRows(rows, fields) {
+            document.getElementById('log-tbody').innerHTML = rows.map(row => {
+                return '<tr>' + fields.map(f => {
+                    let cls = '';
+                    const val = row[f] || '-';
+                    if (f === 'method') cls = 'method-' + val.toLowerCase();
+                    if (f === 'status_code' && val !== '-') {
+                        const code = parseInt(val);
+                        if (code >= 200 && code < 300) cls = 'status-2xx';
+                        else if (code >= 300 && code < 400) cls = 'status-3xx';
+                        else if (code >= 400 && code < 500) cls = 'status-4xx';
+                        else if (code >= 500) cls = 'status-5xx';
+                    }
+                    return `<td class="${cls}" title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
+                }).join('') + '</tr>';
+            }).join('');
+        }
+
+        function filterTable() {
+            if (!currentLogData) return;
+            const query = document.getElementById('log-search').value.toLowerCase();
+            const filtered = currentLogData.rows.filter(row =>
+                Object.values(row).some(v => v.toLowerCase().includes(query))
+            );
+            renderRows(filtered, currentLogData.fields);
+        }
+
+        // ---- IDS Alerts ----
+        async function loadAlerts() {
+            const severity = document.getElementById('severity-filter').value;
+            const url = '/api/alerts?limit=200' + (severity ? '&severity=' + severity : '');
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                allAlerts = data.alerts || [];
+                document.getElementById('alert-total').textContent = `${data.total} alerts total`;
+                renderAlerts(allAlerts);
+
+                // Load rule stats
+                const rsRes = await fetch('/api/rule_stats');
+                const rs = await rsRes.json();
+                document.getElementById('rule-info').innerHTML = `
+                    <div class="rule-info-item">
+                        <div class="rule-info-label">Total Rules</div>
+                        <div class="rule-info-value">${rs.total_rules}</div>
+                    </div>
+                    <div class="rule-info-item">
+                        <div class="rule-info-label">HTTP Rules</div>
+                        <div class="rule-info-value">${rs.http_rules}</div>
+                    </div>
+                    ${Object.entries(rs.by_severity || {}).map(([k,v]) => `
+                        <div class="rule-info-item">
+                            <div class="rule-info-label">${k} Rules</div>
+                            <div class="rule-info-value">${v}</div>
+                        </div>
+                    `).join('')}
+                `;
+            } catch (e) {
+                document.getElementById('alerts-list').innerHTML = '<div class="no-alerts">Error loading alerts</div>';
+            }
+        }
+
+        function renderAlerts(alerts) {
+            const list = document.getElementById('alerts-list');
+            if (!alerts.length) {
+                list.innerHTML = `<div class="no-alerts">
+                    <div class="no-alerts-icon">&#10004;</div>
+                    <div>No IDS alerts detected</div>
+                    <div style="margin-top:8px;font-size:13px">Snort3 community rules engine active</div>
+                </div>`;
+                return;
+            }
+            const sevClass = {1: 'sev-high', 2: 'sev-medium', 3: 'sev-low'};
+            const sevLabel = {1: 'HIGH', 2: 'MEDIUM', 3: 'LOW'};
+            list.innerHTML = alerts.map(a => `
+                <div class="alert-card sev-${a.severity}">
+                    <div class="alert-top">
+                        <span class="severity-badge ${sevClass[a.severity] || 'sev-low'}">${sevLabel[a.severity] || 'LOW'}</span>
+                        <span class="alert-classtype">${escapeHtml(a.classtype)}</span>
+                        <span class="alert-sid">SID:${a.sid} rev:${a.rev}</span>
+                    </div>
+                    <div class="alert-msg">${escapeHtml(a.msg)}</div>
+                    <div class="alert-detail" title="${escapeHtml(a.detail)}">${escapeHtml(a.detail)}</div>
+                    <div class="alert-bottom">
+                        <span>${escapeHtml(a.ip)}</span>
+                        <span>&middot;</span>
+                        <span>${escapeHtml(a.time)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterAlertsList() {
+            const query = document.getElementById('alert-search').value.toLowerCase();
+            if (!query) { renderAlerts(allAlerts); return; }
+            const filtered = allAlerts.filter(a =>
+                (a.msg && a.msg.toLowerCase().includes(query)) ||
+                (a.classtype && a.classtype.toLowerCase().includes(query)) ||
+                (a.detail && a.detail.toLowerCase().includes(query)) ||
+                (a.ip && a.ip.toLowerCase().includes(query)) ||
+                (String(a.sid).includes(query))
+            );
+            renderAlerts(filtered);
+        }
+
+        function refreshAll() {
+            loadStats();
+            loadFiles();
+            if (currentLog) loadLog(currentLog);
+            countdown = 10;
+        }
+
+        setInterval(() => {
+            countdown--;
+            document.getElementById('countdown').textContent = countdown + 's';
+            if (countdown <= 0) refreshAll();
+        }, 1000);
+
+        refreshAll();
+    </script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Sơ đồ quy trình thu thập và xử lý Log</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #fff;
+    display: flex;
+    justify-content: center;
+    padding: 30px 20px;
+  }
+  .diagram { width: 960px; }
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    color: #1a1a2e;
+    margin-bottom: 30px;
+    font-weight: 700;
+  }
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* === STEP === */
+  .step {
+    width: 900px;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    background: #f8fafc;
+    overflow: hidden;
+  }
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+  }
+  .step-num {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .step-body {
+    padding: 14px 20px;
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.6;
+  }
+
+  /* Step colors */
+  .step-1 .step-header { background: #0f766e; }
+  .step-1 { border-color: #0f766e; }
+  .step-2 .step-header { background: #1d4ed8; }
+  .step-2 { border-color: #1d4ed8; }
+  .step-3 .step-header { background: #7c3aed; }
+  .step-3 { border-color: #7c3aed; }
+  .step-4 .step-header { background: #c2410c; }
+  .step-4 { border-color: #c2410c; }
+  .step-5 .step-header { background: #b91c1c; }
+  .step-5 { border-color: #b91c1c; }
+  .step-6 .step-header { background: #0369a1; }
+  .step-6 { border-color: #0369a1; }
+
+  /* === CODE BLOCK === */
+  .code-section {
+    margin-top: 10px;
+  }
+  .code-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: #334155;
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px 6px 0 0;
+    letter-spacing: 0.3px;
+  }
+  .code-block {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 8px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .code-block .kw  { color: #c084fc; }  /* keyword */
+  .code-block .str { color: #86efac; }  /* string */
+  .code-block .cm  { color: #64748b; }  /* comment */
+  .code-block .fn  { color: #67e8f9; }  /* function */
+  .code-block .num { color: #fbbf24; }  /* number */
+  .code-block .var { color: #93c5fd; }  /* variable */
+  .code-block .op  { color: #f472b6; }  /* operator */
+  .code-block .hl  { background: rgba(251, 191, 36, 0.15); display: inline; } /* highlight */
+
+  /* === ARROW === */
+  .arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3px 0;
+  }
+  .arrow-line {
+    width: 3px;
+    height: 22px;
+    background: #94a3b8;
+  }
+  .arrow-head {
+    width: 0; height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 10px solid #94a3b8;
+  }
+  .arrow-label {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 600;
+    margin: 2px 0;
+    background: #f1f5f9;
+    padding: 2px 10px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+  }
+
+  /* === DETAIL / LOG TAGS === */
+  .desc { margin-bottom: 8px; }
+  .log-files {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .log-tag {
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Consolas', monospace;
+  }
+  .log-tag.custom {
+    background: #fae8ff;
+    color: #86198f;
+  }
+
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .mini-table th {
+    background: #e2e8f0;
+    padding: 5px 10px;
+    text-align: left;
+    font-weight: 700;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+  .mini-table td {
+    padding: 4px 10px;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .sev-high { color: #dc2626; font-weight: 700; }
+  .sev-med  { color: #d97706; font-weight: 700; }
+  .sev-low  { color: #0891b2; font-weight: 700; }
+
+  .two-col {
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .two-col > div { flex: 1; }
+</style>
+</head>
+<body>
+<div class="diagram">
+  <h1>Sơ đồ quy trình thu thập Log và phát hiện tấn công</h1>
+
+  <div class="flow">
+
+    <!-- ====== STEP 1 ====== -->
+    <div class="step step-1">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        Bắt gói tin mạng (Packet Capture)
+      </div>
+      <div class="step-body">
+        <div class="desc">Zeek container chia sẻ <b>network namespace</b> với RoundCube, cho phép bắt toàn bộ traffic trên interface <b>eth0</b>.</div>
+
+        <div class="code-section">
+          <span class="code-label">docker-compose.yml</span>
+          <div class="code-block"><span class="var">services</span>:
+  <span class="var">zeek</span>:
+    <span class="var">build</span>: <span class="str">.</span>
+    <span class="var">container_name</span>: <span class="str">zeek-monitor</span>
+    <span class="cm"># Chia sẻ network namespace với RoundCube container</span>
+    <span class="hl"><span class="var">network_mode</span>: <span class="str">"container:roundcube_143-web-1"</span></span>
+    <span class="var">cap_add</span>:
+      - <span class="str">NET_RAW</span>     <span class="cm"># Quyền tạo raw socket</span>
+      - <span class="str">NET_ADMIN</span>   <span class="cm"># Quyền cấu hình network</span>
+    <span class="var">volumes</span>:
+      - <span class="str">./logs:/opt/zeek/logs</span>
+      - <span class="str">./scripts:/opt/zeek/scripts</span>
+    <span class="hl"><span class="var">command</span>: [<span class="str">"zeek"</span>, <span class="str">"-C"</span>, <span class="str">"-i"</span>, <span class="str">"eth0"</span>, <span class="str">"/opt/zeek/scripts/monitor.zeek"</span>]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">raw packets trên eth0</div>
+      <div class="arrow-head"></div>
+    </div>
+
+    <!-- ====== STEP 2 ====== -->
+    <div class="step step-2">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        Phân tích giao thức (Protocol Analysis)
+      </div>
+      <div class="step-body">
+        <div class="desc">Zeek <b>reassemble</b> TCP stream và phân tích từng giao thức. Script tùy chỉnh đăng ký các event handler để xử lý từng sự kiện HTTP.</div>
+
+        <div class="code-section">
+          <span class="code-label">scripts/monitor.zeek</span>
+          <div class="code-block"><span class="cm"># Load các module phân tích giao thức của Zeek</span>
+<span class="hl"><span class="kw">@load</span> base/protocols/http</span>      <span class="cm"># Phân tích HTTP request/response</span>
+<span class="kw">@load</span> base/protocols/conn       <span class="cm"># Theo dõi kết nối TCP/UDP</span>
+<span class="kw">@load</span> base/protocols/dns        <span class="cm"># Phân tích DNS queries</span>
+<span class="kw">@load</span> base/protocols/smtp       <span class="cm"># Phân tích email SMTP</span>
+<span class="kw">@load</span> base/protocols/ssl        <span class="cm"># Phân tích SSL/TLS</span>
+<span class="kw">@load</span> base/frameworks/logging   <span class="cm"># Framework ghi log</span>
+
+<span class="cm"># Ghi tất cả HTTP headers và password</span>
+<span class="hl"><span class="kw">redef</span> HTTP::default_capture_password = T;</span>
+
+<span class="cm"># Event xử lý mỗi HTTP request đi vào</span>
+<span class="kw">event</span> <span class="fn">http_request</span>(c: connection, method: string, original_URI: string,
+                   unescaped_URI: string, version: string)
+    {
+    <span class="fn">print</span> <span class="fn">fmt</span>(<span class="str">"[HTTP Request] %s %s %s from %s:%d -> %s:%d"</span>,
+              method, original_URI, version,
+              c$id$orig_h, c$id$orig_p, c$id$resp_h, c$id$resp_p);
+    }
+
+<span class="cm"># Event xử lý HTTP response</span>
+<span class="kw">event</span> <span class="fn">http_reply</span>(c: connection, version: string, code: count, reason: string)
+    {
+    <span class="fn">print</span> <span class="fn">fmt</span>(<span class="str">"[HTTP Response] %s %d %s"</span>, version, code, reason);
+    }</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">structured protocol events</div>
+      <div class="arrow-head"></div>
+    </div>
+
+    <!-- ====== STEP 3 ====== -->
+    <div class="step step-3">
+      <div class="step-header">
+        <div class="step-num">3</div>
+        Ghi log có cấu trúc (Structured Logging)
+      </div>
+      <div class="step-body">
+        <div class="desc">Zeek ghi dữ liệu thành file TSV. Module <b>HTTPPostBody</b> tự viết để capture nội dung POST body (Zeek mặc định không ghi).</div>
+
+        <div class="log-files">
+          <span class="log-tag">http.log</span>
+          <span class="log-tag">conn.log</span>
+          <span class="log-tag">dns.log</span>
+          <span class="log-tag">ssl.log</span>
+          <span class="log-tag">files.log</span>
+          <span class="log-tag custom">http_post_body.log (custom)</span>
+        </div>
+
+        <div class="code-section">
+          <span class="code-label">scripts/monitor.zeek — Module HTTPPostBody</span>
+          <div class="code-block"><span class="kw">module</span> HTTPPostBody;
+
+<span class="kw">export</span> {
+    <span class="kw">redef</span> <span class="kw">enum</span> Log::ID += { LOG };
+
+    <span class="cm"># Cấu trúc dữ liệu cho mỗi dòng log POST body</span>
+    <span class="kw">type</span> Info: <span class="kw">record</span> {
+        ts:           time   <span class="op">&amp;log</span>;
+        uid:          string <span class="op">&amp;log</span>;
+        orig_h:       addr   <span class="op">&amp;log</span>;    <span class="cm"># IP nguồn</span>
+        orig_p:       port   <span class="op">&amp;log</span>;    <span class="cm"># Port nguồn</span>
+        resp_h:       addr   <span class="op">&amp;log</span>;    <span class="cm"># IP đích</span>
+        resp_p:       port   <span class="op">&amp;log</span>;    <span class="cm"># Port đích</span>
+        method:       string <span class="op">&amp;log</span>;    <span class="cm"># POST/PUT/PATCH</span>
+        uri:          string <span class="op">&amp;log</span>;    <span class="cm"># URI request</span>
+        host:         string <span class="op">&amp;log</span> <span class="op">&amp;default</span>=<span class="str">"-"</span>;
+        content_type: string <span class="op">&amp;log</span> <span class="op">&amp;default</span>=<span class="str">"-"</span>;
+        <span class="hl">post_body:    string <span class="op">&amp;log</span> <span class="op">&amp;default</span>=<span class="str">""</span>;</span>  <span class="cm"># Nội dung body</span>
+    };
+}
+
+<span class="cm"># Bắt POST body data — event chính để đọc nội dung</span>
+<span class="kw">event</span> <span class="fn">http_entity_data</span>(c: connection, is_orig: bool, length: count, data: string)
+    {
+    <span class="kw">if</span> ( is_orig &amp;&amp; c$uid <span class="kw">in</span> post_data )
+        {
+        <span class="cm"># Giới hạn body tối đa 4KB để tránh tràn bộ nhớ</span>
+        <span class="kw">if</span> ( |post_data[c$uid]$post_body| &lt; <span class="num">4096</span> )
+            <span class="hl">post_data[c$uid]$post_body += data;</span>
+        }
+    }
+
+<span class="cm"># Khi HTTP message kết thúc → ghi log</span>
+<span class="kw">event</span> <span class="fn">http_end_entity</span>(c: connection, is_orig: bool)
+    {
+    <span class="kw">if</span> ( is_orig &amp;&amp; c$uid <span class="kw">in</span> post_data )
+        {
+        <span class="hl">Log::write(HTTPPostBody::LOG, post_data[c$uid]);</span>
+        <span class="kw">delete</span> post_data[c$uid];
+        }
+    }</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">TSV log files (Docker volume mount ./logs)</div>
+      <div class="arrow-head"></div>
+    </div>
+
+    <!-- ====== STEP 4 ====== -->
+    <div class="step step-4">
+      <div class="step-header">
+        <div class="step-num">4</div>
+        Đọc và Parse Log (Log Parsing)
+      </div>
+      <div class="step-body">
+        <div class="desc">Flask backend đọc file TSV từ volume mount, parse dòng <code>#fields</code> lấy tên cột, rồi chuyển từng dòng data thành Python dict.</div>
+
+        <div class="code-section">
+          <span class="code-label">web/app.py — parse_zeek_log()</span>
+          <div class="code-block"><span class="kw">def</span> <span class="fn">parse_zeek_log</span>(filepath):
+    rows = []
+    fields = []
+    <span class="kw">with</span> <span class="fn">open</span>(filepath, <span class="str">"r"</span>) <span class="kw">as</span> f:
+        <span class="kw">for</span> line <span class="kw">in</span> f:
+            line = line.rstrip(<span class="str">"\n"</span>)
+            <span class="kw">if</span> line.startswith(<span class="str">"#fields"</span>):
+                <span class="hl">fields = line.split(<span class="str">"\t"</span>)[<span class="num">1</span>:]</span>   <span class="cm"># Lấy tên cột từ header</span>
+            <span class="kw">elif</span> line.startswith(<span class="str">"#"</span>):
+                <span class="kw">continue</span>                        <span class="cm"># Bỏ qua comment</span>
+            <span class="kw">elif</span> fields <span class="kw">and</span> line.strip():
+                values = line.split(<span class="str">"\t"</span>)
+                row = {}
+                <span class="kw">for</span> i, field <span class="kw">in</span> <span class="fn">enumerate</span>(fields):
+                    val = values[i] <span class="kw">if</span> i &lt; <span class="fn">len</span>(values) <span class="kw">else</span> <span class="str">"-"</span>
+                    <span class="kw">if</span> field == <span class="str">"ts"</span> <span class="kw">and</span> val != <span class="str">"-"</span>:
+                        <span class="hl">val = time.strftime(<span class="str">"%Y-%m-%d %H:%M:%S"</span>,
+                              time.localtime(<span class="fn">float</span>(val)))</span>
+                    row[field] = val
+                <span class="hl">rows.append(row)</span>
+    <span class="kw">return</span> {<span class="str">"fields"</span>: fields, <span class="str">"rows"</span>: rows}</div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="code-section">
+              <span class="code-label">Input — http.log (Zeek TSV)</span>
+              <div class="code-block" style="font-size:11px;"><span class="cm">#fields ts  uid  id.orig_h  method  uri  host</span>
+1770907612.5  C1abc  172.19.0.1  GET  /etc/passwd  localhost</div>
+            </div>
+          </div>
+          <div>
+            <div class="code-section">
+              <span class="code-label">Output — Python dict</span>
+              <div class="code-block" style="font-size:11px;">{<span class="str">"ts"</span>: <span class="str">"2026-02-12 21:30:00"</span>,
+ <span class="str">"method"</span>: <span class="str">"GET"</span>,
+ <span class="str">"uri"</span>: <span class="str">"/etc/passwd"</span>,
+ <span class="str">"id.orig_h"</span>: <span class="str">"172.19.0.1"</span>}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">parsed rows → list[dict]</div>
+      <div class="arrow-head"></div>
+    </div>
+
+    <!-- ====== STEP 5 ====== -->
+    <div class="step step-5">
+      <div class="step-header">
+        <div class="step-num">5</div>
+        So khớp Snort3 Rules — Phát hiện tấn công (IDS Rule Matching)
+      </div>
+      <div class="step-body">
+        <div class="desc"><b>SnortRuleEngine</b> parse 4017 rules từ <code>snort3-community.rules</code>, lọc ~2318 rules HTTP, so khớp content/pcre với từng dòng log.</div>
+
+        <div class="code-section">
+          <span class="code-label">web/app.py — SnortRuleEngine._match_rule()</span>
+          <div class="code-block"><span class="kw">def</span> <span class="fn">_match_rule</span>(self, rule, uri, uri_decoded, host, user_agent, body):
+    <span class="cm"># Kiểm tra tất cả content patterns trong rule</span>
+    <span class="kw">for</span> content <span class="kw">in</span> rule[<span class="str">"contents"</span>]:
+        pattern = content[<span class="str">"pattern"</span>]
+
+        <span class="cm"># Xác định vùng dữ liệu cần tìm theo modifier</span>
+        <span class="kw">if</span> content.get(<span class="str">"http_uri"</span>):
+            <span class="hl">search_text = uri + <span class="str">" "</span> + uri_decoded</span>
+        <span class="kw">elif</span> content.get(<span class="str">"http_client_body"</span>):
+            <span class="hl">search_text = body</span>
+        <span class="kw">elif</span> content.get(<span class="str">"http_header"</span>):
+            <span class="hl">search_text = host + <span class="str">" "</span> + user_agent</span>
+        <span class="kw">else</span>:
+            search_text = f<span class="str">"{uri} {uri_decoded} {host} {user_agent} {body}"</span>
+
+        <span class="cm"># So khớp chuỗi (có/không phân biệt hoa thường)</span>
+        <span class="kw">if</span> content.get(<span class="str">"nocase"</span>):
+            <span class="kw">if</span> pattern.lower() <span class="kw">not in</span> search_text.lower():
+                <span class="kw">return</span> <span class="num">False</span>
+        <span class="kw">else</span>:
+            <span class="kw">if</span> pattern <span class="kw">not in</span> search_text:
+                <span class="kw">return</span> <span class="num">False</span>
+
+    <span class="cm"># Kiểm tra PCRE regex (bổ sung cho content)</span>
+    <span class="kw">for</span> pcre_str <span class="kw">in</span> rule[<span class="str">"pcres"</span>]:
+        m = re.match(<span class="str">r'^/(.+)/([imsx]*)$'</span>, pcre_str)
+        <span class="kw">if</span> m:
+            regex_pattern = m.group(<span class="num">1</span>)
+            flags_str = m.group(<span class="num">2</span>)
+            flags = <span class="num">0</span>
+            <span class="kw">if</span> <span class="str">'i'</span> <span class="kw">in</span> flags_str:
+                flags |= re.IGNORECASE
+            search_text = f<span class="str">"{uri} {uri_decoded} {body}"</span>
+            <span class="kw">try</span>:
+                <span class="kw">if not</span> <span class="hl">re.search(regex_pattern, search_text, flags)</span>:
+                    <span class="kw">return</span> <span class="num">False</span>
+            <span class="kw">except</span> re.error:
+                <span class="kw">pass</span>  <span class="cm"># Skip invalid regex</span>
+
+    <span class="kw">return</span> <span class="num">True</span>   <span class="cm"># Tất cả patterns match → ALERT</span></div>
+        </div>
+
+        <div class="code-section">
+          <span class="code-label">web/app.py — match_http_log() tạo alert</span>
+          <div class="code-block"><span class="kw">def</span> <span class="fn">match_http_log</span>(self, rows):
+    alerts = []
+    <span class="kw">for</span> row <span class="kw">in</span> rows:
+        uri = row.get(<span class="str">"uri"</span>, <span class="str">""</span>)
+        host = row.get(<span class="str">"host"</span>, <span class="str">""</span>)
+        method = row.get(<span class="str">"method"</span>, <span class="str">""</span>)
+        user_agent = row.get(<span class="str">"user_agent"</span>, <span class="str">""</span>)
+        ip = row.get(<span class="str">"id.orig_h"</span>, <span class="str">"-"</span>)
+        ts = row.get(<span class="str">"ts"</span>, <span class="str">"-"</span>)
+        <span class="hl">uri_decoded = unquote(uri)</span>       <span class="cm"># URL decode: %2F → /</span>
+
+        <span class="kw">for</span> rule <span class="kw">in</span> self.http_rules:     <span class="cm"># Duyệt 2318 rules</span>
+            <span class="kw">if</span> self._match_rule(rule, uri, uri_decoded, host, user_agent, <span class="str">""</span>):
+                <span class="hl">alerts.append({
+                    <span class="str">"sid"</span>: rule[<span class="str">"sid"</span>],
+                    <span class="str">"msg"</span>: rule[<span class="str">"msg"</span>],
+                    <span class="str">"classtype"</span>: rule[<span class="str">"classtype"</span>],
+                    <span class="str">"severity"</span>: rule[<span class="str">"severity"</span>],
+                    <span class="str">"severity_label"</span>: SEVERITY_LABELS.get(rule[<span class="str">"severity"</span>], <span class="str">"LOW"</span>),
+                    <span class="str">"ip"</span>: ip, <span class="str">"time"</span>: ts,
+                    <span class="str">"detail"</span>: f<span class="str">"{method} {uri}"</span>,
+                    <span class="str">"rev"</span>: rule[<span class="str">"rev"</span>],
+                    <span class="str">"references"</span>: rule[<span class="str">"references"</span>],
+                })</span>
+                <span class="kw">break</span>  <span class="cm"># 1 alert/row tránh spam</span>
+    <span class="kw">return</span> alerts</div>
+        </div>
+
+        <table class="mini-table">
+          <tr><th>Severity</th><th>Classtype</th><th>Ý nghĩa</th></tr>
+          <tr><td class="sev-high">HIGH (1)</td><td>web-application-attack, trojan-activity, shellcode-detect</td><td>Tấn công trực tiếp: SQLi, XSS, RFI, malware</td></tr>
+          <tr><td class="sev-med">MEDIUM (2)</td><td>attempted-recon, suspicious-login, policy-violation</td><td>Dò quét, đăng nhập đáng ngờ</td></tr>
+          <tr><td class="sev-low">LOW (3)</td><td>misc-activity, protocol-command-decode</td><td>Hoạt động thông thường, cần theo dõi</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">alerts [ {sid, msg, severity, ip, detail} ]</div>
+      <div class="arrow-head"></div>
+    </div>
+
+    <!-- ====== STEP 6 ====== -->
+    <div class="step step-6">
+      <div class="step-header">
+        <div class="step-num">6</div>
+        Hiển thị kết quả trên Dashboard (Visualization)
+      </div>
+      <div class="step-body">
+        <div class="desc">Flask API trả về JSON, JavaScript frontend fetch dữ liệu và render biểu đồ + bảng alerts.</div>
+
+        <div class="code-section">
+          <span class="code-label">web/app.py — API endpoint /api/stats</span>
+          <div class="code-block"><span class="kw">@</span>app.route(<span class="str">"/api/stats"</span>)
+<span class="kw">def</span> <span class="fn">api_stats</span>():
+    <span class="cm"># Parse logs</span>
+    http_data  = <span class="fn">parse_zeek_log</span>(os.path.join(LOG_DIR, <span class="str">"http.log"</span>))
+    conn_data  = <span class="fn">parse_zeek_log</span>(os.path.join(LOG_DIR, <span class="str">"conn.log"</span>))
+    post_data  = <span class="fn">parse_zeek_log</span>(os.path.join(LOG_DIR, <span class="str">"http_post_body.log"</span>))
+
+    <span class="cm"># Match Snort rules</span>
+    <span class="hl">alerts  = rule_engine.match_http_log(http_data[<span class="str">"rows"</span>])</span>
+    <span class="hl">alerts += rule_engine.match_post_log(post_data[<span class="str">"rows"</span>])</span>
+
+    <span class="cm"># Thống kê</span>
+    stats[<span class="str">"http_requests"</span>]     = <span class="fn">len</span>(http_data[<span class="str">"rows"</span>])
+    stats[<span class="str">"total_connections"</span>]  = <span class="fn">len</span>(conn_data[<span class="str">"rows"</span>])
+    stats[<span class="str">"alert_count"</span>]        = <span class="fn">len</span>(alerts)
+    stats[<span class="str">"alerts_by_severity"</span>] = ...  <span class="cm"># HIGH/MEDIUM/LOW counts</span>
+    stats[<span class="str">"alerts_by_category"</span>] = ...  <span class="cm"># by classtype counts</span>
+
+    <span class="kw">return</span> <span class="fn">jsonify</span>(stats)</div>
+        </div>
+
+        <div class="code-section">
+          <span class="code-label">web/templates/index.html — Fetch & render</span>
+          <div class="code-block"><span class="kw">async function</span> <span class="fn">loadStats</span>() {
+    <span class="kw">const</span> resp = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/stats'</span>);
+    <span class="kw">const</span> data = <span class="kw">await</span> resp.<span class="fn">json</span>();
+
+    <span class="cm">// Cập nhật stats cards</span>
+    <span class="fn">document.getElementById</span>(<span class="str">'httpRequests'</span>).textContent = data.http_requests;
+    <span class="fn">document.getElementById</span>(<span class="str">'alertCount'</span>).textContent    = data.alert_count;
+
+    <span class="cm">// Vẽ biểu đồ</span>
+    <span class="fn">renderChart</span>(<span class="str">'methodChart'</span>,   data.methods);
+    <span class="fn">renderChart</span>(<span class="str">'statusChart'</span>,   data.status_codes);
+    <span class="fn">renderChart</span>(<span class="str">'categoryChart'</span>, data.alerts_by_category);
+
+    <span class="cm">// Render alert cards với severity badges</span>
+    data.alerts.<span class="fn">forEach</span>(alert => {
+        <span class="hl">renderAlertCard(alert.sid, alert.msg, alert.severity_label,
+                        alert.classtype, alert.ip, alert.detail);</span>
+    });
+}</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end flow -->
+</div>
+</body>
+</html>

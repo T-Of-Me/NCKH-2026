@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Sơ đồ mạng — Zeek IDS</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #e8edf2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 20px 40px;
+  }
+  h1 { font-size: 19px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+  .sub { font-size: 12px; color: #64748b; margin-bottom: 20px; }
+  svg { border-radius: 14px; box-shadow: 0 6px 32px rgba(0,0,0,0.13); }
+
+  .legend {
+    margin-top: 16px;
+    display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
+  }
+  .li { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #475569; }
+  .ld { width: 28px; height: 3px; border-radius: 2px; }
+  .ls { width: 12px; height: 12px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>Sơ đồ kiến trúc mạng — Zeek Network Monitor</h1>
+<p class="sub">Zeek chia sẻ network namespace với RoundCube · Log được chuyển sang server xử lý · Dashboard hiển thị cảnh báo</p>
+
+<svg width="1100" height="670" viewBox="0 0 1100 670" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="aRed"    markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#ef4444"/></marker>
+  <marker id="aGreen"  markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#16a34a"/></marker>
+  <marker id="aBlue"   markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#2563eb"/></marker>
+  <marker id="aPurple" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#9333ea"/></marker>
+  <marker id="aOrange" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#d97706"/></marker>
+  <marker id="aGray"   markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#64748b"/></marker>
+  <filter id="sh"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#00000018"/></filter>
+  <filter id="shD"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#00000020"/></filter>
+</defs>
+
+<rect x="14" y="14" width="1072" height="645" rx="13" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="9,4"/>
+<rect x="14" y="14" width="248" height="26" rx="8" fill="#334155"/>
+<text x="26" y="31" font-size="12" fill="#e2e8f0" font-weight="700">🖥  Docker Host (Windows 11)</text>
+
+<rect x="22" y="58" width="122" height="76" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.8" filter="url(#sh)"/>
+<text x="83" y="81"  font-size="22" text-anchor="middle">👤</text>
+<text x="83" y="100" font-size="11" text-anchor="middle" font-weight="700" fill="#991b1b">Attacker</text>
+<text x="83" y="115" font-size="10" text-anchor="middle" fill="#b91c1c">192.168.x.x</text>
+
+<rect x="22" y="150" width="122" height="76" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.8" filter="url(#sh)"/>
+<text x="83" y="173" font-size="22" text-anchor="middle">👤</text>
+<text x="83" y="192" font-size="11" text-anchor="middle" font-weight="700" fill="#166534">Normal User</text>
+<text x="83" y="207" font-size="10" text-anchor="middle" fill="#15803d">172.19.0.x</text>
+
+<rect x="22" y="528" width="122" height="76" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8" filter="url(#sh)"/>
+<text x="83" y="551" font-size="22" text-anchor="middle">🌐</text>
+<text x="83" y="570" font-size="11" text-anchor="middle" font-weight="700" fill="#1d4ed8">Analyst</text>
+<text x="83" y="585" font-size="10" text-anchor="middle" fill="#2563eb">Browser</text>
+
+<rect x="186" y="38" width="600" height="420" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="2" stroke-dasharray="7,3" filter="url(#shD)"/>
+<rect x="186" y="38" width="212" height="24" rx="7" fill="#ea580c"/>
+<text x="198" y="54" font-size="11" fill="#fff" font-weight="700">roundcube_143 network</text>
+
+<rect x="200" y="66" width="568" height="222" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5,3"/>
+<rect x="200" y="66" width="212" height="22" rx="6" fill="#b45309"/>
+<text x="212" y="81" font-size="10.5" fill="#fff" font-weight="700">⚡ Shared Network Namespace</text>
+
+<rect x="214" y="94" width="210" height="174" rx="9" fill="#fff" stroke="#0369a1" stroke-width="2" filter="url(#sh)"/>
+<rect x="214" y="94" width="210" height="26" rx="9" fill="#0369a1"/>
+<rect x="214" y="108" width="210" height="12" fill="#0369a1"/>
+<text x="319" y="110" font-size="10" fill="#fff" font-weight="700" text-anchor="middle">roundcube_143-web-1</text>
+<text x="319" y="143" font-size="26" text-anchor="middle">📧</text>
+<text x="319" y="170" font-size="10.5" text-anchor="middle" font-weight="700" fill="#0c4a6e">RoundCube Webmail</text>
+<text x="319" y="185" font-size="10" text-anchor="middle" fill="#0369a1">HTTP Port 81</text>
+<rect x="228" y="244" width="182" height="20" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="319" y="257" font-size="10" text-anchor="middle" fill="#0369a1" font-weight="700">eth0 : 172.19.0.x</text>
+
+<rect x="440" y="94" width="316" height="174" rx="9" fill="#fff" stroke="#7c3aed" stroke-width="2" filter="url(#sh)"/>
+<rect x="440" y="94" width="316" height="26" rx="9" fill="#7c3aed"/>
+<rect x="440" y="108" width="316" height="12" fill="#7c3aed"/>
+<text x="598" y="110" font-size="10" fill="#fff" font-weight="700" text-anchor="middle">zeek-monitor</text>
+<text x="598" y="143" font-size="26" text-anchor="middle">🔍</text>
+<text x="598" y="168" font-size="10.5" text-anchor="middle" font-weight="700" fill="#4c1d95">Zeek IDS</text>
+<text x="598" y="183" font-size="9.5" text-anchor="middle" fill="#6d28d9">zeek -C -i eth0 monitor.zeek</text>
+<rect x="453" y="196" width="72" height="17" rx="4" fill="#dc2626"/>
+<text x="489" y="207" font-size="9" fill="#fff" font-weight="700" text-anchor="middle">NET_RAW</text>
+<rect x="533" y="196" width="80" height="17" rx="4" fill="#b91c1c"/>
+<text x="573" y="207" font-size="9" fill="#fff" font-weight="700" text-anchor="middle">NET_ADMIN</text>
+<rect x="454" y="244" width="288" height="20" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="598" y="257" font-size="10" text-anchor="middle" fill="#6d28d9" font-weight="700">eth0  (same namespace — sees ALL packets)</text>
+
+<path d="M 424,181 L 440,181" stroke="#d97706" stroke-width="2" stroke-dasharray="3,2" marker-end="url(#aOrange)"/>
+<rect x="399" y="168" width="30" height="14" rx="3" fill="#fffbeb"/>
+<text x="414" y="178" font-size="8.5" fill="#b45309" font-weight="700" text-anchor="middle">sniff</text>
+
+<rect x="200" y="308" width="125" height="80" rx="8" fill="#fff" stroke="#0891b2" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="200" y="308" width="125" height="22" rx="8" fill="#0891b2"/>
+<rect x="200" y="322" width="125" height="8" fill="#0891b2"/>
+<text x="262" y="323" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">roundcube-db-1</text>
+<text x="262" y="349" font-size="19" text-anchor="middle">🗄</text>
+<text x="262" y="369" font-size="9" text-anchor="middle" fill="#164e63">MySQL  :3306</text>
+
+<rect x="338" y="308" width="125" height="80" rx="8" fill="#fff" stroke="#0891b2" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="338" y="308" width="125" height="22" rx="8" fill="#0891b2"/>
+<rect x="338" y="322" width="125" height="8" fill="#0891b2"/>
+<text x="400" y="323" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">roundcube-mta-1</text>
+<text x="400" y="349" font-size="19" text-anchor="middle">📨</text>
+<text x="400" y="369" font-size="9" text-anchor="middle" fill="#164e63">SMTP  :25</text>
+
+<rect x="476" y="308" width="125" height="80" rx="8" fill="#fff" stroke="#0891b2" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="476" y="308" width="125" height="22" rx="8" fill="#0891b2"/>
+<rect x="476" y="322" width="125" height="8" fill="#0891b2"/>
+<text x="538" y="323" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">roundcube-redis-1</text>
+<text x="538" y="349" font-size="19" text-anchor="middle">⚡</text>
+<text x="538" y="369" font-size="9" text-anchor="middle" fill="#164e63">Redis  :6379</text>
+
+<rect x="614" y="308" width="160" height="80" rx="8" fill="#fff" stroke="#0891b2" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="614" y="308" width="160" height="22" rx="8" fill="#0891b2"/>
+<rect x="614" y="322" width="160" height="8" fill="#0891b2"/>
+<text x="694" y="323" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">mda / filter / virus</text>
+<text x="694" y="349" font-size="19" text-anchor="middle">🛡</text>
+<text x="694" y="369" font-size="9" text-anchor="middle" fill="#164e63">Mail pipeline</text>
+
+<line x1="262" y1="268" x2="262" y2="308" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="4,2" marker-end="url(#aGray)"/>
+<line x1="319" y1="268" x2="380" y2="308" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="4,2" marker-end="url(#aGray)"/>
+<line x1="380" y1="268" x2="510" y2="308" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="4,2" marker-end="url(#aGray)"/>
+
+<rect x="200" y="403" width="568" height="44" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+<text x="484" y="421" font-size="10.5" text-anchor="middle" fill="#92400e" font-weight="700">network_mode: "container:roundcube_143-web-1"</text>
+<text x="484" y="438" font-size="9.5" text-anchor="middle" fill="#78350f">→ Zeek nằm trong cùng network namespace với RoundCube, bắt trực tiếp mọi packet trên eth0</text>
+
+<rect x="810" y="52" width="258" height="168" rx="11" fill="#fdf4ff" stroke="#a855f7" stroke-width="2" filter="url(#shD)"/>
+<rect x="810" y="52" width="258" height="26" rx="11" fill="#9333ea"/>
+<rect x="810" y="66" width="258" height="12" fill="#9333ea"/>
+<text x="939" y="68" font-size="10.5" fill="#fff" font-weight="700" text-anchor="middle">📦  zeek-logs  (named volume)</text>
+<text x="939" y="104" font-size="10" text-anchor="middle" fill="#6b21a8" font-weight="700">/opt/zeek/logs</text>
+<line x1="825" y1="112" x2="1053" y2="112" stroke="#e9d5ff" stroke-width="1"/>
+<text x="939" y="127" font-size="10" text-anchor="middle" fill="#7c3aed">http.log  ·  conn.log</text>
+<text x="939" y="143" font-size="10" text-anchor="middle" fill="#7c3aed">dns.log  ·  ssl.log</text>
+<text x="939" y="159" font-size="10" text-anchor="middle" fill="#7c3aed">http_post_body.log  (custom)</text>
+<text x="939" y="175" font-size="9.5" text-anchor="middle" fill="#a855f7">format: TSV (tab-separated)</text>
+
+<rect x="186" y="480" width="880" height="166" rx="12" fill="#fff" stroke="#0f766e" stroke-width="2" filter="url(#shD)"/>
+<rect x="186" y="480" width="880" height="28" rx="12" fill="#0d9488"/>
+<rect x="186" y="496" width="880" height="12" fill="#0d9488"/>
+<text x="626" y="498" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">zeek-web-ui  —  Log Processing Server  &amp;  Dashboard  (zeek_default network)</text>
+
+<text x="248" y="530" font-size="22" text-anchor="middle">📊</text>
+<text x="248" y="552" font-size="10.5" text-anchor="middle" font-weight="700" fill="#134e4a">Flask Server</text>
+<text x="248" y="567" font-size="9.5" text-anchor="middle" fill="#0f766e">0.0.0.0:82</text>
+<line x1="300" y1="512" x2="300" y2="636" stroke="#e2e8f0" stroke-width="1"/>
+
+<text x="468" y="518" font-size="10" text-anchor="middle" fill="#475569" font-weight="700">Processing Pipeline</text>
+<rect x="318" y="526" width="116" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.3"/>
+<text x="376" y="541" font-size="9.5" text-anchor="middle" fill="#15803d" font-weight="700">① parse_zeek_log()</text>
+<text x="376" y="554" font-size="9" text-anchor="middle" fill="#166534">đọc TSV → list[dict]</text>
+
+<line x1="434" y1="543" x2="446" y2="543" stroke="#475569" stroke-width="1.5" marker-end="url(#aGray)"/>
+
+<rect x="446" y="526" width="116" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+<text x="504" y="541" font-size="9.5" text-anchor="middle" fill="#1d4ed8" font-weight="700">② match_http_log()</text>
+<text x="504" y="554" font-size="9" text-anchor="middle" fill="#1e40af">so khớp Snort3 rules</text>
+
+<line x1="562" y1="543" x2="574" y2="543" stroke="#475569" stroke-width="1.5" marker-end="url(#aGray)"/>
+
+<rect x="574" y="526" width="116" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+<text x="632" y="541" font-size="9.5" text-anchor="middle" fill="#dc2626" font-weight="700">③ generate alerts</text>
+<text x="632" y="554" font-size="9" text-anchor="middle" fill="#991b1b">sid · msg · severity</text>
+
+<line x1="690" y1="543" x2="702" y2="543" stroke="#475569" stroke-width="1.5" marker-end="url(#aGray)"/>
+
+<rect x="702" y="526" width="116" height="34" rx="6" fill="#fdf4ff" stroke="#9333ea" stroke-width="1.3"/>
+<text x="760" y="541" font-size="9.5" text-anchor="middle" fill="#7c3aed" font-weight="700">④ /api/stats</text>
+<text x="760" y="554" font-size="9" text-anchor="middle" fill="#6d28d9">JSON → browser</text>
+
+<line x1="836" y1="512" x2="836" y2="636" stroke="#e2e8f0" stroke-width="1"/>
+
+<text x="956" y="518" font-size="10" text-anchor="middle" fill="#475569" font-weight="700">Snort3 Rule Engine</text>
+<text x="956" y="538" font-size="10" text-anchor="middle" fill="#374151">4,017 community rules</text>
+<text x="956" y="554" font-size="10" text-anchor="middle" fill="#374151">~2,318 HTTP rules filtered</text>
+<text x="956" y="570" font-size="10" text-anchor="middle" fill="#374151">content · pcre matching</text>
+<text x="956" y="590" font-size="9.5" text-anchor="middle" fill="#dc2626" font-weight="700">HIGH</text>
+<text x="956" y="590" font-size="9.5" text-anchor="middle" fill="#dc2626" font-weight="700" dx="40">MEDIUM</text>
+<text x="956" y="590" font-size="9.5" text-anchor="middle" fill="#0891b2" font-weight="700" dx="86">LOW</text>
+<rect x="848" y="595" width="36" height="12" rx="3" fill="#dc2626"/>
+<text x="866" y="604" font-size="8.5" text-anchor="middle" fill="#fff">SQLi/XSS</text>
+<rect x="892" y="595" width="36" height="12" rx="3" fill="#d97706"/>
+<text x="910" y="604" font-size="8.5" text-anchor="middle" fill="#fff">Recon</text>
+<rect x="936" y="595" width="36" height="12" rx="3" fill="#0891b2"/>
+<text x="954" y="604" font-size="8.5" text-anchor="middle" fill="#fff">Misc</text>
+
+<rect x="895" y="260" width="175" height="64" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#sh)"/>
+<text x="910" y="278" font-size="10" fill="#475569" font-weight="700">HOST PORTS</text>
+<rect x="902" y="284" width="6" height="6" rx="1" fill="#0369a1"/>
+<text x="914" y="291" font-size="9.5" fill="#0369a1">:81  →  roundcube_143-web-1</text>
+<rect x="902" y="300" width="6" height="6" rx="1" fill="#0d9488"/>
+<text x="914" y="307" font-size="9.5" fill="#0d9488">:82  →  zeek-web-ui dashboard</text>
+
+<path d="M 144,110 L 214,110" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="6,3" marker-end="url(#aRed)"/>
+<rect x="148" y="80" width="62" height="26" rx="4" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+<text x="179" y="92" font-size="9" fill="#dc2626" font-weight="700" text-anchor="middle">HTTP :81</text>
+<text x="179" y="103" font-size="8.5" fill="#dc2626" font-weight="700" text-anchor="middle">(attack)</text>
+
+<path d="M 144,188 L 214,188" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#aGreen)"/>
+<rect x="148" y="166" width="62" height="16" rx="4" fill="#f0fdf4" stroke="#86efac" stroke-width="1"/>
+<text x="179" y="177" font-size="9" fill="#15803d" font-weight="700" text-anchor="middle">HTTP :81</text>
+
+<path d="M 756,156 C 783,156 783,136 810,136" fill="none" stroke="#9333ea" stroke-width="2.2" stroke-dasharray="6,3" marker-end="url(#aPurple)"/>
+<rect x="756" y="125" width="56" height="22" rx="5" fill="#fdf4ff" stroke="#c084fc" stroke-width="1"/>
+<text x="784" y="135" font-size="9.5" fill="#7c3aed" font-weight="700" text-anchor="middle">① write</text>
+<text x="784" y="144" font-size="9" fill="#7c3aed" text-anchor="middle">logs</text>
+
+<path d="M 860,220 V 480" fill="none" stroke="#9333ea" stroke-width="2.2" marker-end="url(#aPurple)"/>
+<rect x="830" y="346" width="60" height="24" rx="4" fill="#fdf4ff" stroke="#c084fc" stroke-width="1"/>
+<text x="860" y="356" font-size="9.5" fill="#7c3aed" font-weight="700" text-anchor="middle">read</text>
+<text x="860" y="366" font-size="9" fill="#7c3aed" text-anchor="middle">logs</text>
+
+<path d="M 144,566 H 186" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#aBlue)"/>
+<rect x="143" y="578" width="52" height="15" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+<text x="169" y="588" font-size="9.5" fill="#1d4ed8" font-weight="700" text-anchor="middle">HTTP :82</text>
+
+<circle cx="780" cy="107" r="10" fill="#9333ea"/>
+<text x="780" y="111" font-size="10" fill="#fff" font-weight="800" text-anchor="middle">1</text>
+<circle cx="860" cy="330" r="10" fill="#9333ea"/>
+<text x="860" y="334" font-size="10" fill="#fff" font-weight="800" text-anchor="middle">2</text>
+<circle cx="186" cy="544" r="10" fill="#0d9488"/>
+<text x="186" y="548" font-size="10" fill="#fff" font-weight="800" text-anchor="middle">3</text>
+
+</svg>
+
+<div class="legend">
+  <div class="li"><div class="ld" style="background:#ef4444"></div> Tấn công HTTP :81</div>
+  <div class="li"><div class="ld" style="background:#16a34a"></div> User bình thường HTTP :81</div>
+  <div class="li"><div class="ld" style="background:#9333ea;height:2px;border-top:2px dashed #9333ea"></div> Luồng log (write → read)</div>
+  <div class="li"><div class="ld" style="background:#2563eb"></div> Analyst truy cập dashboard :82</div>
+  <div class="li"><div class="ls" style="background:#fffbeb;border:2px dashed #d97706"></div> Shared Network Namespace</div>
+  <div class="li"><div class="ls" style="background:#fff7ed;border:2px dashed #f97316"></div> roundcube_143 network</div>
+</div>
+
+</body>
+</html>

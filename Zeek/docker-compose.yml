@@ -1,0 +1,58 @@
+# =============================================================================
+# Docker Compose - Hệ thống giám sát mạng Zeek + Snort3 IDS
+# Gồm 2 container:
+#   1. zeek: Bắt và phân tích lưu lượng mạng HTTP từ RoundCube
+#   2. web-ui: Dashboard hiển thị log và cảnh báo tấn công
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # CONTAINER ZEEK - Bắt gói tin và phân tích giao thức mạng
+  # Chia sẻ network namespace với container RoundCube để có thể nhìn thấy
+  # toàn bộ traffic đi vào/ra RoundCube trên interface eth0
+  # ---------------------------------------------------------------------------
+  zeek:
+    build: .
+    container_name: zeek-monitor
+    # Chia sẻ network namespace với container RoundCube
+    # Cho phép Zeek bắt gói tin trực tiếp trên interface eth0 của RoundCube
+    # Tương đương với việc đặt một thiết bị sniffer ngay bên trong server
+    network_mode: "container:roundcube_143-web-1"
+    # Quyền đặc biệt cần thiết để bắt gói tin ở mức raw packet
+    cap_add:
+      - NET_RAW     # Cho phép tạo raw socket để bắt gói tin ở tầng network
+      - NET_ADMIN   # Cho phép cấu hình network interface (bật chế độ promiscuous)
+    volumes:
+      # Named volume chia sẻ logs giữa zeek và web-ui
+      - zeek-logs:/opt/zeek/logs
+    # Lệnh chạy Zeek:
+    #   -C: Bỏ qua kiểm tra checksum (tránh bỏ sót gói tin bị lỗi checksum trong Docker)
+    #   -i eth0: Lắng nghe trên interface eth0 (interface chính của container RoundCube)
+    #   monitor.zeek: Script tùy chỉnh phân tích HTTP và capture POST body
+    command: ["zeek", "-C", "-i", "eth0", "/opt/zeek/scripts/monitor.zeek"]
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # CONTAINER WEB-UI - Dashboard giám sát (Flask + Snort3 Rule Engine)
+  # Đọc log từ Zeek, so khớp với bộ luật Snort3 community rules,
+  # và hiển thị kết quả phân tích trên giao diện web tại cổng 82
+  # ---------------------------------------------------------------------------
+  web-ui:
+    build: ./web
+    container_name: zeek-web-ui
+    ports:
+      # Mở cổng 82 trên host để truy cập Dashboard qua trình duyệt: http://localhost:82
+      - "82:82"
+    volumes:
+      # Named volume chia sẻ logs với zeek container (read-only)
+      - zeek-logs:/opt/zeek/logs:ro
+    environment:
+      # Đường dẫn thư mục log Zeek bên trong container
+      - ZEEK_LOG_DIR=/opt/zeek/logs
+      # Đường dẫn file luật Snort3 bên trong container
+      - SNORT_RULES_FILE=/opt/snort/snort3-community.rules
+    restart: unless-stopped
+
+volumes:
+  zeek-logs:

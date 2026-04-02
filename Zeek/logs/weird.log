@@ -1,0 +1,23 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	weird
+#open	2026-02-12-14-24-27
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	name	addl	notice	peer	source
+#types	time	string	addr	port	addr	port	string	string	bool	string	string
+1770906267.204405	Cq9nvn3jxZqLbWAn4f	172.19.0.1	59126	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906267.204466	Cq9nvn3jxZqLbWAn4f	172.19.0.1	59126	172.19.0.4	80	inflate_failed	-	F	zeek	ZIP
+1770906267.207490	CvvGwt2MicglWpudc	172.19.0.1	59134	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906267.225498	CJOoLr4pYJaBclMBG1	172.19.0.1	59146	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906267.558503	Cr8GVq3Lloiy3sCcR2	172.19.0.1	59186	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906267.564523	CQscz43yOnPGbV0X21	172.19.0.1	59204	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906267.578023	CSR6q3NPAk1TKYlLi	172.19.0.1	59240	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906274.977888	C0CMs9UHrKKfj3sl2	172.19.0.1	59148	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906564.795724	CUadOc1ZnVtWgfV6u2	172.19.0.1	55644	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906565.127201	C7wtHe4FIwbhWE7zwk	172.19.0.1	38626	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906577.755473	CZgAby1Mhx7X1kusFg	172.19.0.1	60628	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906593.473307	CJdBoB4kooEBQ7igEb	172.19.0.1	55744	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770906799.523794	CCPAMk25BzLgz27b6g	172.19.0.1	46090	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+1770907001.847818	CqEqW5398aC7mgTeWl	172.19.0.1	59094	172.19.0.4	80	truncated_tcp_payload	-	F	zeek	TCP
+#close	2026-02-12-15-03-30

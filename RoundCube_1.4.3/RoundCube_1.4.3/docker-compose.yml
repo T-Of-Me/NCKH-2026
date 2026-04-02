@@ -1,0 +1,85 @@
+version: '3.5'
+
+services:
+  ssl:
+    build: ./other-components/ssl
+    env_file: .env
+    volumes:
+      - data-tls:/media/tls:rw
+
+  db:
+    build: ./other-components/db
+    restart: on-failure:5
+    env_file: .env
+    volumes:
+      - data-db:/var/lib/mysql
+
+  mta:
+    build: ./other-components/mta
+    restart: on-failure:5
+    env_file: .env
+    volumes:
+      - data-tls:/media/tls:ro
+    ports:
+      - "0.0.0.0:25:25"
+      - "0.0.0.0:587:587"
+
+  mda:
+    build: ./other-components/mda
+    restart: on-failure:5
+    env_file: .env
+    volumes:
+      - data-mail:/var/vmail
+      - data-tls:/media/tls:ro
+    ports:
+      - "0.0.0.0:143:143"
+      - "0.0.0.0:993:993"
+      - "0.0.0.0:110:110"
+      - "0.0.0.0:995:995"
+
+  web:
+    build:
+      context: ./web
+      args:
+        RC_PLUGINS: "johndoh/contextmenu jfcherng-roundcube/show-folder-size"
+    restart: on-failure:5
+    env_file: .env
+    volumes:
+      - data-dkim:/media/dkim
+    ports:
+      - "0.0.0.0:81:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  filter:
+    build: ./other-components/filter
+    restart: on-failure:5
+    env_file: .env
+    volumes:
+      - data-filter:/var/lib/rspamd
+      - data-dkim:/media/dkim
+    links:
+      - virus:virus.local
+
+  virus:
+    build: ./other-components/virus
+    restart: on-failure:5
+    env_file: .env
+    volumes:
+      - data-virusdb:/var/lib/clamav
+
+  redis:
+    image: redis:7.0-alpine
+    restart: on-failure:5
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - data-redis:/data
+
+volumes:
+  data-db:
+  data-dkim:
+  data-mail:
+  data-tls:
+  data-filter:
+  data-virusdb:
+  data-redis:

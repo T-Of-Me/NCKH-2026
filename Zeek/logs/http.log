@@ -1,0 +1,10 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	http
+#open	2026-02-14-07-21-40
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	trans_depth	method	host	uri	referrer	version	user_agent	origin	request_body_len	response_body_len	status_code	status_msg	info_code	info_msg	tags	username	password	proxied	orig_fuids	orig_filenames	orig_mime_types	resp_fuids	resp_filenames	resp_mime_types
+#types	time	string	addr	port	addr	port	count	string	string	string	string	string	string	string	count	count	count	string	count	string	set[enum]	string	string	set[string]	vector[string]	vector[string]	vector[string]	vector[string]	vector[string]	vector[string]
+1771053700.130101	CTHzmeuYmVF37Oz7h	172.19.0.4	35762	172.19.0.2	11334	1	-	-	-	-	1.1	-	-	0	29	400	Undefined Error	-	-	(empty)	-	-	-	-	-	-	Fq3xeA47bjZcqHSfej	-	text/plain
+#close	2026-02-14-07-22-16

@@ -1,0 +1,13 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	ssl
+#open	2026-02-13-02-04-03
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	version	cipher	curve	server_name	resumed	last_alert	next_protocol	established	ssl_history	cert_chain_fps	client_cert_chain_fps	sni_matches_cert
+#types	time	string	addr	port	addr	port	string	string	string	string	bool	string	string	bool	string	vector[string]	vector[string]	bool
+1770948243.338003	CTDyst4EROT3g3I7U4	172.19.0.5	41726	172.19.0.8	143	TLSv13	TLS_AES_256_GCM_SHA384	x25519	mda	F	-	-	T	CsiI	-	-	-
+1770948243.697743	CFEjXs2gz1yNEFhmE7	172.19.0.5	56724	172.19.0.8	143	TLSv13	TLS_AES_256_GCM_SHA384	x25519	mda	F	-	-	T	CsiI	-	-	-
+1770948243.801426	CCrmlB2LlTpXXyIo16	172.19.0.5	56728	172.19.0.8	143	TLSv13	TLS_AES_256_GCM_SHA384	x25519	mda	F	-	-	T	CsiI	-	-	-
+1770948251.868222	CPRlB43naUZTDhIWfg	172.19.0.5	56732	172.19.0.8	143	TLSv13	TLS_AES_256_GCM_SHA384	x25519	mda	F	-	-	T	CsiI	-	-	-
+1770948282.812896	CQJptF1ikNa1X8RAwc	172.19.0.5	54216	172.19.0.8	143	TLSv13	TLS_AES_256_GCM_SHA384	x25519	mda	F	-	-	T	CsiI	-	-	-
